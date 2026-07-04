@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Quiz | Fatima Tabassum </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0A1628;
+    --navy-panel:#101F38;
+    --navy-line:#1C2E4A;
+    --gold:#E8B94F;
+    --gold-dim:#8A712F;
+    --text-main:#EDF1F7;
+    --text-dim:#8CA0BF;
+    --green:#3ECF8E;
+    --red:#FF6B6B;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:0;}
+  html,body{
+    background:var(--navy-deep);
+    color:var(--text-main);
+    font-family:var(--sans);
+    min-height:100vh;
+  }
+  body{
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(232,185,79,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(62,207,142,0.05), transparent 40%);
+    padding:32px 16px 60px;
+  }
+
+  .wrap{max-width:760px;margin:0 auto;}
+
+  /* header */
+  .brand{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:22px;flex-wrap:wrap;gap:10px;
+  }
+  .brand-name{
+    font-family:var(--mono);font-weight:700;letter-spacing:0.5px;
+    font-size:15px;color:var(--gold);
+  }
+  .brand-name span{color:var(--text-dim);font-weight:400;}
+  .brand-tag{
+    font-family:var(--mono);font-size:12px;color:var(--text-dim);
+  }
+
+  /* terminal window */
+  .terminal{
+    background:var(--navy-panel);
+    border:1px solid var(--navy-line);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,0.35);
+  }
+  .term-bar{
+    display:flex;align-items:center;gap:8px;
+    padding:12px 16px;
+    background:#0C1930;
+    border-bottom:1px solid var(--navy-line);
+  }
+  .dot{width:10px;height:10px;border-radius:50%;}
+  .dot.r{background:#FF5F56;}
+  .dot.y{background:#FFBD2E;}
+  .dot.g{background:#27C93F;}
+  .term-title{
+    margin-left:8px;font-family:var(--mono);font-size:12px;color:var(--text-dim);
+  }
+
+  .term-body{padding:26px 26px 30px;}
+
+  /* progress */
+  .progress-row{
+    display:flex;align-items:center;gap:14px;margin-bottom:26px;
+  }
+  .progress-track{
+    flex:1;height:6px;background:var(--navy-line);border-radius:4px;overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;background:linear-gradient(90deg,var(--gold),var(--green));
+    border-radius:4px;width:0%;transition:width .35s ease;
+  }
+  .progress-label{
+    font-family:var(--mono);font-size:12px;color:var(--text-dim);white-space:nowrap;
+  }
+
+  .topic-chip{
+    display:inline-block;font-family:var(--mono);font-size:11px;
+    color:var(--gold);border:1px solid var(--gold-dim);
+    padding:3px 10px;border-radius:20px;margin-bottom:14px;
+    letter-spacing:0.5px;
+  }
+
+  .q-comment{
+    font-family:var(--mono);color:var(--text-dim);font-size:13px;margin-bottom:6px;
+  }
+  .q-comment::before{content:"# Q";color:var(--gold-dim);margin-right:2px;}
+
+  .q-text{
+    font-size:19px;line-height:1.5;font-weight:600;margin:0 0 22px;
+    color:var(--text-main);
+  }
+  .q-text code{
+    font-family:var(--mono);background:#0C1930;padding:2px 6px;
+    border-radius:4px;color:var(--gold);font-size:0.9em;
+  }
+
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    display:flex;align-items:center;gap:12px;
+    background:#0C1930;
+    border:1px solid var(--navy-line);
+    border-radius:8px;
+    padding:13px 16px;
+    cursor:pointer;
+    font-family:var(--sans);
+    font-size:15px;
+    color:var(--text-main);
+    text-align:left;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .opt:hover:not(:disabled){
+    border-color:var(--gold-dim);
+    background:#0F2038;
+  }
+  .opt:active:not(:disabled){transform:scale(0.995);}
+  .opt-letter{
+    font-family:var(--mono);font-weight:700;font-size:12px;
+    color:var(--text-dim);
+    border:1px solid var(--navy-line);
+    width:24px;height:24px;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .opt.correct{
+    border-color:var(--green);background:rgba(62,207,142,0.08);
+  }
+  .opt.correct .opt-letter{border-color:var(--green);color:var(--green);}
+  .opt.wrong{
+    border-color:var(--red);background:rgba(255,107,107,0.08);
+  }
+  .opt.wrong .opt-letter{border-color:var(--red);color:var(--red);}
+  .opt:disabled{cursor:default;}
+  .opt.dim{opacity:0.45;}
+
+  .feedback{
+    margin-top:18px;font-family:var(--mono);font-size:13px;
+    padding:12px 14px;border-radius:8px;display:none;
+    line-height:1.5;
+  }
+  .feedback.show{display:block;}
+  .feedback.ok{background:rgba(62,207,142,0.08);color:var(--green);border:1px solid rgba(62,207,142,0.3);}
+  .feedback.bad{background:rgba(255,107,107,0.08);color:#FF9B9B;border:1px solid rgba(255,107,107,0.3);}
+
+  .nav-row{
+    display:flex;justify-content:flex-end;margin-top:22px;
+  }
+  .btn{
+    font-family:var(--mono);font-weight:700;font-size:13px;
+    background:var(--gold);color:#151005;
+    border:none;padding:11px 22px;border-radius:7px;
+    cursor:pointer;letter-spacing:0.3px;
+    transition:filter .15s ease, transform .1s ease;
+    display:none;
+  }
+  .btn.show{display:inline-block;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn:active{transform:scale(0.98);}
+  .btn.secondary{
+    background:transparent;color:var(--gold);border:1px solid var(--gold-dim);
+  }
+
+  /* start screen */
+  .start-icon{
+    font-family:var(--mono);font-size:13px;color:var(--text-dim);margin-bottom:14px;
+  }
+  .start-title{
+    font-size:26px;font-weight:800;margin:0 0 12px;line-height:1.3;
+  }
+  .start-title .accent{color:var(--gold);}
+  .start-desc{
+    color:var(--text-dim);font-size:15px;line-height:1.6;margin-bottom:24px;
+  }
+  .topics-list{
+    display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px;
+  }
+  .topics-list span{
+    font-family:var(--mono);font-size:12px;color:var(--text-main);
+    background:#0C1930;border:1px solid var(--navy-line);
+    padding:6px 12px;border-radius:6px;
+  }
+
+  /* result screen */
+  .result{display:none;text-align:center;padding:10px 0 4px;}
+  .result.show{display:block;}
+  .result-score{
+    font-family:var(--mono);font-size:56px;font-weight:800;color:var(--gold);
+    margin:6px 0 4px;
+  }
+  .result-sub{color:var(--text-dim);font-size:14px;margin-bottom:22px;font-family:var(--mono);}
+  .result-msg{font-size:17px;font-weight:600;margin-bottom:26px;}
+  .result-bar-track{
+    height:10px;background:var(--navy-line);border-radius:6px;overflow:hidden;
+    margin-bottom:30px;max-width:360px;margin-left:auto;margin-right:auto;
+  }
+  .result-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--green));width:0%;transition:width 1s ease;}
+  .result-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+  footer{
+    text-align:center;margin-top:24px;font-family:var(--mono);
+    font-size:12px;color:var(--text-dim);
+  }
+  footer a{color:var(--gold);text-decoration:none;}
+  footer a:hover{text-decoration:underline;}
+
+  @media (max-width:480px){
+    .term-body{padding:20px 18px 24px;}
+    .q-text{font-size:17px;}
+    .result-score{font-size:44px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- <div class="brand">
+    <div class="brand-name">Kodez<span>_</span>Academy</div>
+    <div class="brand-tag">From Curiosity to Code</div>
+  </div> -->
+
+  <div class="terminal">
+    <div class="term-bar">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      <div class="term-title">python_basics_quiz.py</div>
+    </div>
+
+    <div class="term-body">
+
+      <!-- START SCREEN -->
+      <div id="start-screen">
+        <div class="start-icon">&gt;&gt;&gt; import quiz</div>
+        <h1 class="start-title">Python Basics <span class="accent">Quiz</span></h1>
+        <p class="start-desc">
+          Test what you've learned so far — 20 beginner-friendly questions covering
+          the fundamentals of Python. No advanced tricks, just the core concepts.
+        </p>
+        <div class="topics-list">
+          <span>What is Python?</span>
+          <span>Applications</span>
+          <span>Syntax</span>
+          <span>Variables &amp; Data Types</span>
+          <span>Operators</span>
+          <span>Conditionals</span>
+          <span>Loops</span>
+          <span>Collections</span>
+        </div>
+        <button class="btn show" id="start-btn" style="width:100%;">Start Quiz</button>
+      </div>
+
+      <!-- QUIZ SCREEN -->
+      <div id="quiz-screen" style="display:none;">
+        <div class="progress-row">
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+          <div class="progress-label" id="progress-label">Q1 / 20</div>
+        </div>
+        <div class="topic-chip" id="topic-chip">TOPIC</div>
+        <div class="q-comment" id="q-comment">1</div>
+        <p class="q-text" id="q-text">Question text</p>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="nav-row">
+          <button class="btn" id="next-btn">Next →</button>
+        </div>
+      </div>
+
+      <!-- RESULT SCREEN -->
+      <div id="result-screen" class="result">
+        <div class="start-icon">&gt;&gt;&gt; print(quiz.result)</div>
+        <div class="result-score" id="result-score">0 / 20</div>
+        <div class="result-sub" id="result-percent">0% correct</div>
+        <div class="result-bar-track"><div class="result-bar-fill" id="result-bar"></div></div>
+        <p class="result-msg" id="result-msg">Nice effort!</p>
+        <div class="result-actions">
+          <button class="btn show" id="retry-btn">Retake Quiz</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    Made with ♥ by <a href="#" target="_blank">Fatima Tabassum</a>
+  </footer>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  // What is Python?
+  {topic:"What is Python?", q:"What type of programming language is Python?",
+   options:["A high-level, interpreted language","A low-level machine language","A markup language only","A database query language"], correct:0,
+   note:"Python is a high-level, interpreted language, which means you don't need to convert it into machine code manually — it runs step by step."},
+  {topic:"What is Python?", q:"Who created the Python programming language?",
+   options:["Dennis Ritchie","Guido van Rossum","James Gosling","Bjarne Stroustrup"], correct:1,
+   note:"Python was created by Guido van Rossum and released in 1991."},
+  {topic:"What is Python?", q:"Which of these best describes Python's design goal?",
+   options:["Maximum complexity","Readability and simplicity","Only for web browsers","Only for hardware programming"], correct:1,
+   note:"Python was designed to be easy to read and simple to write, using clean, English-like syntax."},
+
+  // Applications of Python
+  {topic:"Applications of Python", q:"Which field commonly uses Python for building models and analyzing data?",
+   options:["Data Science","Interior Design","Cooking","Fashion Styling"], correct:0,
+   note:"Python's libraries like Pandas and NumPy make it a top choice for Data Science."},
+  {topic:"Applications of Python", q:"Python is widely used for which of the following?",
+   options:["Web development","Automation & scripting","Artificial Intelligence","All of the above"], correct:3,
+   note:"Python is versatile — used in web development, automation, AI, and more."},
+  {topic:"Applications of Python", q:"Which popular framework is used to build web apps in Python?",
+   options:["Django","React","Laravel","Bootstrap"], correct:0,
+   note:"Django is a popular Python web framework used to build full-featured websites."},
+
+  // Python Syntax
+  {topic:"Python Syntax", q:"How does Python define blocks of code (like inside a loop or function)?",
+   options:["Using curly braces { }","Using indentation","Using semicolons","Using the word 'block'"], correct:1,
+   note:"Python uses indentation (spaces) instead of curly braces to define code blocks."},
+  {topic:"Python Syntax", q:"Which symbol is used to write a single-line comment in Python?",
+   options:["//","#","<!-- -->","/* */"], correct:1,
+   note:"The # symbol starts a single-line comment in Python."},
+  {topic:"Python Syntax", q:"Do you need a semicolon at the end of every line in Python?",
+   options:["Yes, always required","No, it's optional and rarely used","Only for loops","Only for variables"], correct:1,
+   note:"Unlike languages like Java or C, Python doesn't require semicolons to end statements."},
+
+  // Variables & Data Types
+  {topic:"Variables & Data Types", q:"Which of these is a valid variable name in Python?",
+   options:["2name","name_2","name-2","name 2"], correct:1,
+   note:"Variable names can contain letters, numbers, and underscores, but can't start with a number or contain spaces/hyphens."},
+  {topic:"Variables & Data Types", q:"What data type is the value 3.14 in Python?",
+   options:["int","str","float","bool"], correct:2,
+   note:"Numbers with decimal points are of type float in Python."},
+  {topic:"Variables & Data Types", q:"What will type('Hello') return in Python?",
+   options:["<class 'int'>","<class 'str'>","<class 'list'>","<class 'bool'>"], correct:1,
+   note:"Text written in quotes is a string, shown as <class 'str'>."},
+  {topic:"Variables & Data Types", q:"Which data type stores only True or False?",
+   options:["bool","int","str","float"], correct:0,
+   note:"The bool data type holds only two values: True or False."},
+
+  // Operators
+  {topic:"Operators", q:"What does the '**' operator do in Python?",
+   options:["Multiplication","Exponentiation (power)","Floor division","Modulus"], correct:1,
+   note:"The ** operator raises a number to a power, e.g. 2**3 = 8."},
+  {topic:"Operators", q:"What is the result of 10 % 3 in Python?",
+   options:["3","1","0","3.33"], correct:1,
+   note:"% is the modulus operator — it returns the remainder, and 10 divided by 3 leaves a remainder of 1."},
+  {topic:"Operators", q:"Which operator is used to check if two values are equal?",
+   options:["=","==","!=","=>"], correct:1,
+   note:"A single '=' assigns a value, while '==' compares two values for equality."},
+  {topic:"Operators", q:"Which of these is a logical operator in Python?",
+   options:["and","plus","equal","div"], correct:0,
+   note:"Python's logical operators are and, or, and not."},
+
+  // Conditional Statements
+  {topic:"Conditional Statements", q:"Which keyword is used to check a condition in Python?",
+   options:["if","then","check","when"], correct:0,
+   note:"The 'if' keyword starts a conditional statement in Python."},
+  {topic:"Conditional Statements", q:"Which keyword runs code only when the 'if' condition is False?",
+   options:["else","elif","or","except"], correct:0,
+   note:"'else' runs when the 'if' condition is not True."},
+  {topic:"Conditional Statements", q:"What does 'elif' mean in Python?",
+   options:["Else if a previous condition was false, check this one","End loop if false","Exit if failed","Else infinite loop"], correct:0,
+   note:"'elif' lets you check another condition if the earlier one was False."},
+
+  // Loops
+  {topic:"Loops", q:"Which loop is best used when you know exactly how many times to repeat something?",
+   options:["for loop","while loop","if loop","do loop"], correct:0,
+   note:"A 'for' loop is ideal when the number of repetitions is known, like looping through a range or list."},
+  {topic:"Loops", q:"Which keyword immediately stops a loop in Python?",
+   options:["stop","break","end","exit"], correct:1,
+   note:"'break' exits the loop immediately, skipping any remaining iterations."},
+  {topic:"Loops", q:"Which keyword skips the current iteration and moves to the next one?",
+   options:["continue","skip","pass","next"], correct:0,
+   note:"'continue' skips the rest of the current loop cycle and moves to the next iteration."},
+  {topic:"Loops", q:"A 'while' loop keeps running as long as:",
+   options:["The condition is True","The condition is False","It runs exactly once","It never stops"], correct:0,
+   note:"A while loop repeats as long as its condition evaluates to True."},
+
+  // Collections
+  {topic:"Collections", q:"Which collection type allows duplicate values and keeps items in order?",
+   options:["List","Set","Dictionary","None of these"], correct:0,
+   note:"A list is ordered and allows duplicate values, e.g. [1, 2, 2, 3]."},
+  {topic:"Collections", q:"Which collection type cannot be changed once created?",
+   options:["List","Tuple","Dictionary","Set"], correct:1,
+   note:"A tuple is immutable — once created, its values can't be changed."},
+  {topic:"Collections", q:"Which collection type stores unique values only, with no duplicates?",
+   options:["List","Tuple","Set","Dictionary"], correct:2,
+   note:"A set automatically removes duplicate values and stores only unique items."},
+  {topic:"Collections", q:"Which collection stores data as key-value pairs?",
+   options:["List","Set","Tuple","Dictionary"], correct:3,
+   note:"A dictionary stores data in key:value pairs, like {'name': 'Ali'}."}
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const startScreen = document.getElementById('start-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultScreen = document.getElementById('result-screen');
+const startBtn = document.getElementById('start-btn');
+const nextBtn = document.getElementById('next-btn');
+const retryBtn = document.getElementById('retry-btn');
+const optionsEl = document.getElementById('options');
+const feedbackEl = document.getElementById('feedback');
+const qTextEl = document.getElementById('q-text');
+const qCommentEl = document.getElementById('q-comment');
+const topicChip = document.getElementById('topic-chip');
+const progressFill = document.getElementById('progress-fill');
+const progressLabel = document.getElementById('progress-label');
+
+startBtn.addEventListener('click', () => {
+  startScreen.style.display = 'none';
+  quizScreen.style.display = 'block';
+  loadQuestion();
+});
+
+function loadQuestion(){
+  answered = false;
+  feedbackEl.className = 'feedback';
+  feedbackEl.textContent = '';
+  nextBtn.classList.remove('show');
+
+  const item = QUESTIONS[current];
+  topicChip.textContent = item.topic.toUpperCase();
+  qCommentEl.textContent = (current+1);
+  qTextEl.textContent = item.q;
+
+  const pct = (current/QUESTIONS.length)*100;
+  progressFill.style.width = pct + '%';
+  progressLabel.textContent = `Q${current+1} / ${QUESTIONS.length}`;
+
+  optionsEl.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  item.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(idx, btn));
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx, btnEl){
+  if(answered) return;
+  answered = true;
+  const item = QUESTIONS[current];
+  const allBtns = optionsEl.querySelectorAll('.opt');
+
+  allBtns.forEach((b, i) => {
+    b.disabled = true;
+    if(i === item.correct){
+      b.classList.add('correct');
+    } else if(i === idx){
+      b.classList.add('wrong');
+    } else {
+      b.classList.add('dim');
+    }
+  });
+
+  if(idx === item.correct){
+    score++;
+    feedbackEl.className = 'feedback ok show';
+    feedbackEl.textContent = '✓ Correct — ' + item.note;
+  } else {
+    feedbackEl.className = 'feedback bad show';
+    feedbackEl.textContent = '✗ Not quite — ' + item.note;
+  }
+
+  nextBtn.textContent = (current === QUESTIONS.length - 1) ? 'See Results →' : 'Next →';
+  nextBtn.classList.add('show');
+}
+
+nextBtn.addEventListener('click', () => {
+  current++;
+  if(current < QUESTIONS.length){
+    loadQuestion();
+  } else {
+    showResult();
+  }
+});
+
+function showResult(){
+  quizScreen.style.display = 'none';
+  resultScreen.classList.add('show');
+
+  const total = QUESTIONS.length;
+  const pct = Math.round((score/total)*100);
+  document.getElementById('result-score').textContent = `${score} / ${total}`;
+  document.getElementById('result-percent').textContent = `${pct}% correct`;
+
+  let msg;
+  if(pct >= 90) msg = "Outstanding! You've got Python basics down cold. 🐍";
+  else if(pct >= 70) msg = "Great job! You're building solid Python fundamentals.";
+  else if(pct >= 50) msg = "Good start! A quick revision will make this even stronger.";
+  else msg = "Keep practicing — revisit the basics and try again!";
+  document.getElementById('result-msg').textContent = msg;
+
+  setTimeout(() => {
+    document.getElementById('result-bar').style.width = pct + '%';
+  }, 100);
+}
+
+retryBtn.addEventListener('click', () => {
+  current = 0;
+  score = 0;
+  resultScreen.classList.remove('show');
+  document.getElementById('result-bar').style.width = '0%';
+  quizScreen.style.display = 'block';
+  loadQuestion();
+});
+</script>
+
+</body>
+</html>
